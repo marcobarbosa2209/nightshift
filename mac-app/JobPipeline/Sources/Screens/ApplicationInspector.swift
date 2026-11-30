@@ -57,6 +57,7 @@ struct ApplicationInspector: View {
             .padding(16)
         }
         .background(Theme.card)
+        .foregroundStyle(Theme.fg)   // the inspector column doesn't follow the window's dark appearance for .primary
         .task(id: app.id) { await observe() }
         .animation(Motion.a(.smooth(duration: 0.25)), value: tab)
     }
