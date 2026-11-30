@@ -1,0 +1,156 @@
+# Copy to rules.yaml and edit. If rules.yaml is missing the pipeline falls back to this file.
+# Screening rules. Hard filters run in Python first (cheap), then the LLM judges what is left.
+candidate:
+  summary: >
+    Replace this with a short description of yourself: citizenship / work authorisation, home city, degree status,
+    years of experience and what you are looking for (e.g. junior to mid roles or internships). Your confirmed skills
+    are listed in skills-inventory.md (appended to the screening prompt): list the stacks you really have, and the ones
+    you do not (the screening agent treats the second list as a reason to skip roles that require 5+ years of them).
+
+# Role must match one of these (title or LLM judgement)
+role_keywords:
+  - software
+  - developer
+  - desenvolvedor
+  - programador
+  - full stack
+  - fullstack
+  - frontend
+  - front-end
+  - backend
+  - back-end
+  - web
+  - design engineer
+  - product engineer
+  - mobile
+  - flutter
+  - react
+  - qa
+  - quality assurance
+  - test engineer
+  - tester
+  - automation
+  - machine learning
+  - ml
+  - ai
+  - python
+  - unity
+  - data engineer
+  - data analyst
+  - data scientist
+  - engenheiro de dados
+  - engenheiro de software
+  - engenheiro informático
+  - informática
+  - it
+  - estágio
+
+# Skip if the title contains any of these
+title_exclude:
+  - senior
+  - sénior
+  - sr.
+  - lead
+  - principal
+  - staff
+  - head of
+  - manager
+  - director
+  - architect
+  - arquiteto
+  - " iii"
+  - tech lead
+  - devops
+  - sales
+  - recruiter
+  - designer
+  - marketing
+  - accountant
+  - industrial
+  - logística
+  - logistics
+  - mecânica
+  - mechanical
+  - economics
+  - gestão
+  - account executive
+  - civil
+  - electrical
+  - eletrotécnica
+  - production
+
+# Location: on-site/hybrid in these places, or remote that allows Portugal/EU
+location_ok:
+  - porto
+  - braga
+  - ermesinde
+  - valongo
+  - maia
+  - matosinhos
+  - gaia
+  - vila nova de gaia
+  - guimarães
+  - guimaraes
+  - barcelos
+  - vila do conde
+  - póvoa de varzim
+  - santo tirso
+  - trofa
+  - portugal
+  - remote
+  - remoto
+  - europe
+  - emea
+  - eu
+  - anywhere
+# Remote postings restricted to these regions are rejected unless the location also names Portugal/Europe/EU/EMEA/anywhere
+remote_blocked_regions: [united states, usa, "u.s.", us only, new york, san francisco, canada, americas, latam, latin america, united kingdom, "uk", india, australia, singapore, brazil, mexico, japan]
+remote_ok_regions: [portugal, europe, emea, eu, anywhere, worldwide, global, "remote, global"]
+# Lisbon/other cities are only OK if the posting says remote
+remote_words: [remote, remoto, teletrabalho, "work from home", anywhere, distributed]
+
+max_years_core_stack: 4          # "5+ years" in a core stack you lack => skip
+core_stack_have: [react, typescript, javascript, python, sql, postgresql, html, css, git]   # edit to match your skills
+# Default company limit (the posting's own stated limit, e.g. 'two applications within 90 days', overrides when stricter).
+# Only rows with status Submitted count. Also: at most 1 application per company per run.
+company_limit: {count: 2, days: 30}
+max_applications_per_company_per_run: 1
+
+never_sources: [linkedin]        # never fetched, never applied through
+never_apply_hosts: [linkedin.com, indeed.com, pt.indeed.com]   # Easy Apply etc. => morning list only
+
+llm_rules: |
+  Answer apply=true only if ALL hold:
+  1. Role is software development, data, QA/testing or AI/ML, at junior to mid level (internships and trainee ok).
+  2. Location is Porto/Braga/anywhere in Portugal on-site or hybrid, or fully remote open to Portugal/EU.
+  3. Not senior/lead/principal/manager, and does not demand 5+ years in a core stack you lack
+     (use the candidate skills above as real skills).
+  4. Does not require a language you do not speak (you speak Portuguese and English) or citizenship/visa he lacks.
+  Judge ONLY from what the posting states. Do not invent seniority: a title like "QA Engineer" or "Software Engineer"
+  is NOT senior unless the title/requirements say senior, lead, or give 5+ years. Missing a niche technology
+  (C++, Go, Linux, AWS...) is NOT a reason to skip when the role is junior/mid or the years asked are 4 or fewer; skip
+  only if the posting REQUIRES 5+ years or a clearly senior/specialist profile. You have about 3 years.
+  Be practical, not strict: internships, trainee and graduate roles ARE fine; fully remote roles open to Portugal/EU
+  ARE fine; do not treat a role as senior unless the title or requirements say senior / 5+ years. You can learn a
+  stack he lacks if the role is junior. If unsure whether a requirement is blocking, answer apply=true.
+  Otherwise apply=false with a short reason.
+
+# Email applications (email_apply.py). Only sent in --live runs.
+email:
+  max_per_night: 5
+  sender_account: personal            # Composio alias of your connected Gmail account
+  report_to: you@example.com           # empty = use the email in profile.json
+  gmail_label: Job Applications
+
+# Composio job search (sources/composio_jobs.py). Quotas are per MONTH: A = 100 requests, B = 50 requests.
+composio:
+  max_calls_per_night: 3            # tool A calls per night (env COMPOSIO_MAX_CALLS overrides, for tests)
+  fallback_max_calls: 1             # tool B calls per night, only when every A call failed
+  min_quota_remaining: 5            # stop calling a tool once its quota.requests.remaining drops below this
+  results_wanted: 200
+  hours_old: 72
+  site_name: [indeed, glassdoor, google]   # never linkedin
+  searches:
+    - {search_term: "developer", location: "Porto, Portugal", is_remote: false}
+    - {search_term: "developer", location: "Braga, Portugal", is_remote: false}
+    - {search_term: "developer", location: "Portugal", is_remote: true}

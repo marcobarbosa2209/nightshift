@@ -1,0 +1,29 @@
+# Copy to companies.yaml and edit. If companies.yaml is missing the pipeline falls back to this file.
+# ATS boards polled every night. ats: greenhouse|lever|ashby|smartrecruiters|workable. Unknown slugs just log a 404.
+# email_targets / form_targets: spontaneous applications (used with --sources spontaneous).
+companies:
+- name: Cloudflare
+  ats: greenhouse
+  slug: cloudflare
+- name: Sword Health
+  ats: lever
+  slug: swordhealth
+- name: Supabase
+  ats: ashby
+  slug: supabase
+- name: Continental
+  ats: smartrecruiters
+  slug: Continental
+- name: Example Co
+  ats: workable
+  slug: example-co
+email_targets:
+- company: Example Software
+  email: jobs@example.com
+  city: Porto
+  stack: Web and mobile product development
+form_targets:
+- company: Example Consulting
+  url: https://example.com/careers/spontaneous-application
+  city: Porto / Lisboa
+  stack: IT consulting (multi-stack)
