@@ -3,7 +3,7 @@ import EventKit
 
 enum CalendarError: LocalizedError {
     case denied
-    var errorDescription: String? { "Calendar access is off. Allow Job Pipeline in System Settings, Privacy & Security, Calendars." }
+    var errorDescription: String? { "Calendar access is off. Allow Nightshift in System Settings, Privacy & Security, Calendars." }
 }
 
 enum CalendarService {

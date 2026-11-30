@@ -36,7 +36,7 @@ final class Notifier {
         UserDefaults.standard.set(run.id, forKey: key)
         let interviews = model.recentReplies.filter { !$0.seen && ($0.category == "interview") }.count
         let c = UNMutableNotificationContent()
-        c.title = "Job Pipeline"
+        c.title = "Nightshift"
         c.body = "\(todos) \(todos == 1 ? "to-do needs" : "to-dos need") you" + (interviews > 0 ? " · \(interviews) interview \(interviews == 1 ? "reply" : "replies")" : "")
         c.sound = .default
         UNUserNotificationCenter.current().add(UNNotificationRequest(identifier: "morning-\(run.id)", content: c, trigger: nil))

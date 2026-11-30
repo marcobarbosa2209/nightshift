@@ -32,17 +32,17 @@ targets:
     info:
       path: Resources/Info.plist
       properties:
-        CFBundleDisplayName: Job Pipeline
-        CFBundleName: Job Pipeline
+        CFBundleDisplayName: Nightshift
+        CFBundleName: Nightshift
         LSMinimumSystemVersion: "27.0"
         LSApplicationCategoryType: public.app-category.productivity
-        NSCalendarsFullAccessUsageDescription: Job Pipeline adds interview dates to your calendar.
-        NSCalendarsUsageDescription: Job Pipeline adds interview dates to your calendar.
+        NSCalendarsFullAccessUsageDescription: Nightshift adds interview dates to your calendar.
+        NSCalendarsUsageDescription: Nightshift adds interview dates to your calendar.
         NSHumanReadableCopyright: Personal tool
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.marco.JobPipeline
-        PRODUCT_NAME: JobPipeline
+        PRODUCT_NAME: Nightshift
         GENERATE_INFOPLIST_FILE: NO
         INFOPLIST_FILE: Resources/Info.plist
         CODE_SIGN_STYLE: Automatic

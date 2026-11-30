@@ -236,7 +236,7 @@ struct TodoDetail: View {
                             .fixedSize()
                         }
                         .buttonStyle(.primaryLarge).controlSize(.large).offlineDisabled(model.online)
-                        if plan != nil { Label("Pre-fill ready · opens in Chrome", systemImage: "checkmark.circle").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.ok).transition(.opacity) }
+                        if plan != nil { Label("Pre-fill ready · opens in your browser", systemImage: "checkmark.circle").font(.system(size: 13, weight: .semibold)).foregroundStyle(Theme.ok).transition(.opacity) }
                         else if !model.online { Label("Offline: links are paused", systemImage: "wifi.slash").font(.system(size: 12.5)).foregroundStyle(Theme.warn) }
                     }
                     .animation(Motion.a(.smooth), value: plan != nil)

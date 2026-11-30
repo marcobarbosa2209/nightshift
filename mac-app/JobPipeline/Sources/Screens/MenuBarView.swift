@@ -24,7 +24,7 @@ struct MenuBarView: View {
                 Image(systemName: "briefcase.fill").font(.system(size: 17)).foregroundStyle(.white)
                     .frame(width: 36, height: 36).background(LinearGradient(colors: [Color(hex: 0x3B8CFF), Color(hex: 0x0A5CCB)], startPoint: .top, endPoint: .bottom), in: .rect(cornerRadius: 9))
                 VStack(alignment: .leading, spacing: 1) {
-                    Text("Job Pipeline").font(.system(size: 13, weight: .semibold))
+                    Text("Nightshift").font(.system(size: 13, weight: .semibold))
                     Text("\(model.todoCount) to-dos · \(cleared) cleared today").font(.system(size: 12)).foregroundStyle(Theme.fg2).contentTransition(.numericText())
                 }
                 Spacer()
@@ -85,7 +85,7 @@ struct MenuBarView: View {
             Divider()
             VStack(spacing: 0) {
                 menuRow("Run now…", "⌘R", disabled: !model.online || model.runner.isBusy) { show(); model.showRunSheet = true }
-                menuRow("Open Job Pipeline", "⌘O") { show() }
+                menuRow("Open Nightshift", "⌘O") { show() }
                 menuRow("Settings…", "⌘,") { show(); model.go(.settings) }
                 menuRow("Quit", "⌘Q") { NSApp.terminate(nil) }
             }

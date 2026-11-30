@@ -1,3 +1,5 @@
+<img src="docs/icon.png" width="128" alt="Nightshift icon">
+
 # Nightshift
 
 A local-first, multi-agent job application pipeline that works overnight and hands you only the human steps in the morning.
@@ -17,7 +19,7 @@ It was built with Claude Code, spec first: the design docs (`pipeline/DESIGN.md`
 3. **Screen.** Cheap rule filters in Python first (title, location, remote region), then a small local model returns a JSON decision `{apply, reason}` using the rules in `rules.yaml`.
 4. **Tailor and write.** A larger local model picks and orders bullets from your master resume (it outputs bullet IDs plus allowed rewordings, so it cannot add facts), LaTeX builds a one-page PDF, and a checker must pass. A short cover letter is written from your profile only.
 5. **Apply.** Per-ATS Playwright adapters fill the form from `profile.json`. A **pre-submit gate** audits required fields right before the click. Anything unanswered, any CAPTCHA, any sign-in wall, any error: the run stops and queues the item with a reason.
-6. **Human-in-the-loop queue.** Queued items carry a fill plan. The Chrome extension fills the form when you open the link; you do the human check and press Submit yourself.
+6. **Human-in-the-loop queue.** Queued items carry a fill plan. A browser extension fills the form when you open the link, including fields inside web components and repeating Experience/Education entries on SmartRecruiters; queued items without a saved plan get a label-matched plan from your profile and recorded answers, filling only empty fields. You do the human check and press Submit yourself.
 7. **Report.** The Gmail pass labels job emails and classifies replies (interview, assessment, rejection, received). `morning_report.py` writes a markdown and HTML report and can email it.
 
 ## Architecture
@@ -38,7 +40,7 @@ flowchart LR
   AP --> GATE{pre-submit gate}
   GATE -- all answered, no human check --> SUB[Submit + confirmation]
   GATE -- CAPTCHA, sign-in, unknown question, error --> Q[Human queue<br/>todo_kind + fill plan]
-  Q --> EXT[Chrome prefill extension<br/>local server 127.0.0.1:8765]
+  Q --> EXT[Browser prefill extension<br/>local server 127.0.0.1:8765]
   EXT --> YOU[You solve the check and press Submit]
   OL[(Ollama)] -.-> SC
   OL -.-> TL
@@ -79,7 +81,7 @@ These are in code, not in a prompt:
 
 ## The Mac app
 
-Nightshift for Mac (the `JobPipeline` Xcode target) is a native SwiftUI app that uses GRDB for SQLite access. Screens: Today, To-do (with a focus mode for clearing a queue quickly), Applications with an inspector, Replies, Emails, Companies, Discovery, Runs, Stats and Settings, plus a menu bar item. See `mac-app/FEATURES.md`. All screenshots below are rendered from a synthetic fixture database (`mac-app/JobPipeline/Fixtures/make_fixture.py`); company names are public employers, everything else is made up.
+Nightshift for Mac (`Nightshift.app`, built from the `JobPipeline` Xcode target) is a native SwiftUI app that uses GRDB for SQLite access. Screens: Today, To-do (with a focus mode for clearing a queue quickly), Applications with an inspector, Replies, Emails, Companies, Discovery, Runs, Stats and Settings, plus a menu bar item. See `mac-app/FEATURES.md`. All screenshots below are rendered from a synthetic fixture database (`mac-app/JobPipeline/Fixtures/make_fixture.py`); company names are public employers, everything else is made up.
 
 | | |
 |---|---|
@@ -94,7 +96,7 @@ More in `docs/screenshots/` (light and dark variants of each screen).
 
 ## Quick start
 
-Requirements: macOS, Python 3.11+, [Ollama](https://ollama.com), a LaTeX install for resume PDFs, Chrome. For the app: Xcode and [xcodegen](https://github.com/yonaskolb/XcodeGen).
+Requirements: macOS, Python 3.11+, [Ollama](https://ollama.com), a LaTeX install for resume PDFs, and a Chromium- or WebKit-based browser that can load an unpacked extension. For the app: Xcode and [xcodegen](https://github.com/yonaskolb/XcodeGen).
 
 ```sh
 cd pipeline
@@ -120,7 +122,7 @@ Schedule and extension:
 ./install_schedule.sh        # installs the two launchd jobs, substituting this checkout's path into the plist
 ```
 
-Chrome: `chrome://extensions`, Developer mode, Load unpacked, pick `pipeline/extension`. Start the local plan server with `.venv/bin/python prefill/server.py` (127.0.0.1:8765).
+Browser extension: in Chrome-style browsers open `chrome://extensions`, turn on Developer mode, Load unpacked, pick `pipeline/extension`. Links from the app open in your default browser. Start the local plan server with `.venv/bin/python prefill/server.py` (127.0.0.1:8765).
 
 Mac app:
 
@@ -144,7 +146,7 @@ pipeline/
   apply/                Playwright adapters per ATS + shared base with the pre-submit gate
   discover/             browser discovery agents
   prefill/              local server that serves fill plans
-  extension/            Chrome MV3 prefill extension
+  extension/            MV3 prefill extension (logs its steps to the local server for debugging)
   email_apply.py        spontaneous email drafts and sending
   gmail_pass.py         label and classify replies
   jobsdb.py             SQLite store, import/export, CLI

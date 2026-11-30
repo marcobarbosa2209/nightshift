@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Job Pipeline Prefill",
-  "version": "1.0",
+  "version": "1.6",
   "description": "Fills queued job applications from the local pipeline server (127.0.0.1:8765). Never submits, never touches CAPTCHAs.",
   "host_permissions": ["http://127.0.0.1:8765/*"],
   "background": { "service_worker": "background.js" },

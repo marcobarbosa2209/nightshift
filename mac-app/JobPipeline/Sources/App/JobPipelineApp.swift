@@ -6,7 +6,7 @@ struct JobPipelineApp: App {
     @Environment(\.openWindow) private var openWindow
 
     var body: some Scene {
-        Window("Job Pipeline", id: "main") {
+        Window("Nightshift", id: "main") {
             RootView()
                 .environment(model)
                 .preferredColorScheme(model.settings.colorScheme)

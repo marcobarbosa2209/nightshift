@@ -27,17 +27,34 @@ def db_plans(touch=False):
         rows = conn.execute("SELECT p.application_id, p.url, p.plan, a.company, a.role, a.todo_reason, a.folder FROM prefill_plans p "
                             "JOIN applications a ON a.id = p.application_id ORDER BY p.application_id").fetchall()
         out = []
+        prof = profile_entries()
         for r in rows:
             pl = jobsdb.jload(r["plan"], {})
             out.append({"url": r["url"], "job": f"{r['company']} - {r['role']}", "reason": r["todo_reason"] or "", "application_id": r["application_id"],
                         "folder": str(jobsdb.ROOT / r["folder"]) if r["folder"] else "", "fields": pl.get("fields", []), "files": pl.get("files", []),
-                        "checkboxes": pl.get("checkboxes", []), "notes": pl.get("notes", [])})
+                        "checkboxes": pl.get("checkboxes", []), "notes": pl.get("notes", []), "profile": prof})
+        try:
+            from prefill.generic import generic_plans
+            for g in generic_plans(conn):
+                g["profile"] = prof
+                out.append(g)
+        except Exception:
+            pass
         if touch and out:
             conn.execute("UPDATE prefill_plans SET last_served_at=?", (jobsdb.now(),))
         conn.close()
         return out
     except Exception:
         return None
+
+
+def profile_entries():
+    """Work and education from profile.json, for the extension's Experience/Education sections."""
+    try:
+        p = json.loads((jobsdb.ROOT / "profile.json").read_text())
+        return {"work": p.get("work", []), "education": p.get("education", [])}
+    except Exception:
+        return {}
 
 
 def ping():
@@ -64,6 +81,19 @@ class H(BaseHTTPRequestHandler):
         self.send_header("Content-Length", str(len(body)))
         self.end_headers()
         self.wfile.write(body)
+
+    def do_POST(self):
+        # step log from the extension (content.js -> background.js); one JSON line per step
+        if urlparse(self.path).path != "/log":
+            return self._send(404, b"{}")
+        try:
+            n = min(int(self.headers.get("Content-Length") or 0), 200_000)
+            entry = json.loads(self.rfile.read(n) or b"{}")
+            with open(jobsdb.ROOT / "pipeline" / "state" / "extension.log", "a") as f:
+                f.write(json.dumps(entry, ensure_ascii=False) + "\n")
+        except Exception:
+            return self._send(400, b"{}")
+        self._send(200, b"{}")
 
     def do_GET(self):
         u = urlparse(self.path)

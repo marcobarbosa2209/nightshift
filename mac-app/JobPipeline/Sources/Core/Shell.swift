@@ -47,15 +47,10 @@ enum Shell {
 }
 
 enum Opener {
-    static let chrome = "/Applications/Google Chrome.app"
-    /// Opens in Chrome (so the pre-fill extension works), falling back to the default browser.
+    /// Opens in the default browser (the pre-fill extension is installed there).
     static func open(_ urlString: String?) {
         guard let s = urlString, let url = URL(string: s) else { return }
-        if FileManager.default.fileExists(atPath: chrome) {
-            Task.detached { _ = await Shell.run("/usr/bin/open", ["-a", "Google Chrome", s]) }
-        } else {
-            NSWorkspace.shared.open(url)
-        }
+        NSWorkspace.shared.open(url)
     }
     static func reveal(_ path: String) {
         NSWorkspace.shared.activateFileViewerSelecting([URL(fileURLWithPath: path)])

@@ -5,6 +5,9 @@ chrome.runtime.onMessage.addListener((msg, _sender, send) => {
     try {
       if (msg.type === "plans") {
         send({ ok: true, plans: await (await fetch(BASE + "/plans")).json() });
+      } else if (msg.type === "log") {
+        await fetch(BASE + "/log", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(msg.entry) });
+        send({ ok: true });
       } else if (msg.type === "file") {
         const buf = await (await fetch(`${BASE}/file?i=${msg.i}&j=${msg.j}`)).arrayBuffer();
         let bin = ""; const b = new Uint8Array(buf);
